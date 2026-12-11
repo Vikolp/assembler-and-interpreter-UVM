@@ -18,7 +18,7 @@
 ## Этап 1. Промежуточное представление
 
 ```sh
-./run.sh assemble -i examples/spec.asm -o /tmp/spec.bin --test
+./run.sh assemble -i examples/spec.asm -o /tmp/spec.bin --fields
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
@@ -28,3 +28,21 @@ A=11, B=884
 A=31, B=713
 A=24, B=63, C=105
 ```
+
+## Этап 2. Машинный код
+
+```sh
+./run.sh assemble -i examples/spec.asm -o /tmp/spec.bin --test
+```
+
+```text
+0x1B, 0x02, 0x00, 0x00
+0x8B, 0x6E, 0x00
+0x3F, 0x59, 0x00
+0xF8, 0x07, 0x00, 0x69, 0x00, 0x00
+Размер двоичного файла: 16 байт.
+```
+
+Байты команды идут от младшего к старшему. Неиспользуемые старшие биты
+заполняются нулями. Файл содержит последовательность команд без заголовка.
+`spec.asm` проверяет кодирование и содержит отдельные примеры команд.
