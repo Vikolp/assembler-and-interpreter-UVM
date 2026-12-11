@@ -40,9 +40,11 @@ class Instruction:
             raise ValueError("Неверное количество полей команды.")
         for name, value, width in zip("BC", self.operands, self.op.widths):
             if not 0 <= value < 1 << width:
-                raise ValueError(f"Поле {name} вне диапазона 0..{(1<<width)-1}.")
+                maximum = (1 << width) - 1
+                raise ValueError(f"Поле {name} вне диапазона 0..{maximum}.")
 
     def fields(self):
         """Возвращает поля в порядке, принятом в спецификации."""
         values = (self.op.code, *self.operands)
-        return ", ".join(f"{name}={value}" for name, value in zip("ABC", values))
+        fields = zip("ABC", values)
+        return ", ".join(f"{name}={value}" for name, value in fields)
