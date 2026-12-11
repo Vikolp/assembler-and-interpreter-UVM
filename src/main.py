@@ -6,6 +6,8 @@ from pathlib import Path
 
 from assembler import assemble
 from codec import encode
+from dump import address_range, write_dump
+from machine import Machine
 
 
 def assemble_file(args):
@@ -23,6 +25,14 @@ def assemble_file(args):
     print(f"Размер двоичного файла: {len(binary)} байт.")
 
 
+def interpret_file(args):
+    """Выполняет бинарную программу и сохраняет дамп данных."""
+    start, end = address_range(args.range)
+    machine = Machine()
+    machine.execute(args.input.read_bytes())
+    write_dump(machine, args.output, start, end)
+
+
 def main():
     """Разбирает параметры и запускает выбранную команду."""
     parser = argparse.ArgumentParser(description="Инструменты УВМ, вариант 12")
@@ -35,6 +45,11 @@ def main():
         "--fields", action="store_true", help="показать поля"
     )
     assembler.set_defaults(handler=assemble_file)
+    interpreter = commands.add_parser("run", help="выполнить байткод")
+    interpreter.add_argument("-i", "--input", type=Path, required=True)
+    interpreter.add_argument("-o", "--output", type=Path, required=True)
+    interpreter.add_argument("--range", metavar="НАЧАЛО:КОНЕЦ", required=True)
+    interpreter.set_defaults(handler=interpret_file)
     args = parser.parse_args()
     try:
         args.handler(args)
