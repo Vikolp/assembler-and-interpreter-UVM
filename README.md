@@ -67,3 +67,14 @@ cat /tmp/copy.xml
   <cell address="23">4194303</cell>
 </memory>
 ```
+
+## Этап 4. Операция «меньше»
+
+```sh
+./run.sh assemble -i examples/compare.asm -o /tmp/compare.bin
+./run.sh run -i /tmp/compare.bin -o /tmp/compare.xml --range 200:202
+```
+
+Сравнения `5 < 7`, `7 < 7` и `9 < 7` дают `1, 0, 0` по адресам
+`200..202`. Поле B содержит адрес записи, поле C — адрес правого операнда.
+Левый операнд снимается со стека.

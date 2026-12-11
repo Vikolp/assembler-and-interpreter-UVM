@@ -14,6 +14,7 @@ class Machine:
             Op.PUSH: self.push,
             Op.LOAD: self.load,
             Op.STORE: self.store,
+            Op.LT: self.less_than,
         }
 
     def push(self, value):
@@ -39,14 +40,16 @@ class Machine:
         value = self.pop()
         self.memory[self.pop() + offset] = value
 
+    def less_than(self, destination, source):
+        """Сравнивает вершину с ячейкой и записывает 0 или 1."""
+        self.memory[destination] = int(self.pop() < self.read(source))
+
     def execute(self, binary):
         """Декодирует и выполняет команды до конца файла."""
         offset = 0
         while offset < len(binary):
             instruction = decode(binary, offset)
-            handler = self.handlers.get(instruction.op)
-            if handler is None:
-                raise ValueError(f"Команда не реализована по адресу {offset}.")
+            handler = self.handlers[instruction.op]
             try:
                 handler(*instruction.operands)
             except ValueError as error:

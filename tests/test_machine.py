@@ -36,6 +36,12 @@ class MachineTests(unittest.TestCase):
             {19: 0, 20: 8, 21: 0, 22: 27, 23: 4194303},
         )
 
+    def test_scalar_comparison(self):
+        machine = run_example("compare.asm")
+        self.assertEqual(machine.stack, [])
+        self.assertEqual(machine.read(100), 7)
+        self.assertEqual([machine.read(i) for i in range(200, 203)], [1, 0, 0])
+
     def test_invalid_bytecode(self):
         for binary, message in [
             (bytes.fromhex("00"), "Неизвестный"),
